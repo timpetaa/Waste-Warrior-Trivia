@@ -439,6 +439,19 @@ html,body{height:100%}
 #habout h3{font-size:23px!important}
 #habout li span{font-size:18px!important;line-height:1.3}
 #blog{font-size:18px!important}
+/* v16 (user): form awal diperbesar lagi, panel dilebarkan */
+#hlogo{top:6px!important;transform:scale(.78);transform-origin:50% 0}
+#hpanel{left:24px!important;top:148px!important;width:1232px!important;height:478px!important;grid-template-columns:200px 1fr 300px!important;gap:22px!important;padding:20px 24px!important}
+#home .fl{font-size:30px!important;margin:6px 0 4px!important}
+#home input{font-size:32px!important;padding:6px 14px!important;min-height:62px;border-width:4px!important}
+#home .tog button{font-size:30px!important;padding:8px 16px!important;min-height:60px}
+#home h2{font-size:38px!important;margin:0 0 2px!important}
+#home #herr{font-size:24px!important}
+#habout h3{font-size:22px!important}
+#habout li span{font-size:17px!important}
+#hbtn{top:638px!important}
+#mtext{font-size:31px!important;line-height:1.36!important}
+#ming{font-size:27px!important}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#2b1d3a"><script>if("serviceWorker" in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});</script></head>
 <body>
@@ -1067,7 +1080,7 @@ function materi(L, k){
       if (m.ks) ksInit($('#mboard').querySelector('.ks'), tag, step.fin);
       $('#mhint').textContent = 'Baca dulu materinya, ya...';
       fitZoom($('#mpanel'), $('#mwrap'));
-      const secs = rdS($('#mtext').textContent + ' ' + ($('#ming').textContent || '') + ' ' + $('#mboard').textContent, 10, 25);   // user: materi min 10 dtk, sesuai panjang teks (maks 25)
+      const secs = 15;   // user: materi SAMA semua 15 dtk (konsisten)
       t0 = el(); beep(700, .04);
       lockBtn(go, secs, m.last ? 'Siap! ›' : 'Lanjut ›', $('#mbar'), () => { st.up = true; if (!st.done){ go.disabled = true; go.classList.remove('ready'); nextKey = null; $('#mhint').textContent = m.drag ? 'Pilah semua sampahnya dulu, ya!' : m.ks ? 'Ketuk semua langkahnya dulu, ya!' : 'Ketuk semua kartunya dulu, ya!'; } else unlock(); });
       go.onclick = () => { if (go.disabled) return; nextKey = null; beep(660); G.matDur += el() - t0;
