@@ -415,7 +415,22 @@ html,body{height:100%}
   document.addEventListener('focusout', function(){ setTimeout(function(){ if (window.visualViewport && visualViewport.scale > 1.02) reset(); }, 100); });
 })();
 </script>
-<style>html{touch-action:manipulation}</style>
+<style>html{touch-action:manipulation}.mgrp h4 .ico{width:26px;height:26px;vertical-align:-6px;margin-right:4px;display:inline-block}
+
+/* v14 (user): tulisan kecil di HP diperbesar */
+#mboard figcaption{font-size:21px!important;line-height:1.15}
+#mboard figure.flip em.fl,#mboard figure em.fl,#mboard figure em{font-size:16px!important;line-height:1.15!important}
+#mboard .mleg span{font-size:18px!important}
+#mhint{font-size:23px!important}
+.mgrp h4{font-size:23px!important}
+#sisi li{font-size:24px!important}
+#mtag{font-size:23px!important}
+#qfbt,#qfbt span,#qfbt b{font-size:24px!important}
+#ming{font-size:24px!important}
+.qt{font-size:25px!important}
+#fft{font-size:25px!important}
+#mgo{font-size:23px!important}
+</style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#2b1d3a"><script>if("serviceWorker" in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});</script></head>
 <body>
 <div id="bg"></div>
@@ -1020,13 +1035,27 @@ function materi(L, k){
       const m = L[i];
       $('#mtag').textContent = tag;
       $('#mdots').innerHTML = L.map((_, j) => `<span class="${j < i ? 'd' : j === i ? 'c' : ''}"></span>`).join('');
-      $('#mjudul').textContent = m.j; $('#mtext').textContent = m.t; $('#mboard').innerHTML = m.b(); $('#ming').textContent = m.ing;
-      const st = {up:false, done:!(m.tapAll || m.drag || m.ks)};
+      const stat = m.tapAll && !/kebiasaan/i.test(m.t + ' ' + m.ing);   // v14 (user): kartu makanan & drag and drop tidak perlu diklik, langsung dikelompokkan
+      const bersih = t => String(t || '').replace(/Yuk, tebak dulu: mana/g, 'Lihat, mana').replace(/\s*Ketuk (semua )?kartu(nya)?[^.!?]*[.!?]/g, '').trim();
+      if (m.drag){
+        $('#mjudul').textContent = 'Pengelompokan sampah';
+        $('#mtext').textContent = 'Begini pengelompokannya. Sisa makanan, kulit buah, dan tulang termasuk organik. Daun kering juga organik, tapi bukan makanan. Plastik dan kaleng termasuk anorganik.';
+        const grp = b => DND_APEL.filter(x => x[2] === b).map(([k2, l2], j) => card(k2, l2, '', .06 * j)).join('');
+        $('#mboard').innerHTML = `<div class="mrow2 mgrp2"><div class="mgrp yes"><h4>${ico('binO')} Organik</h4><div class="mg">${grp('O')}</div></div><div class="mgrp no"><h4>${ico('binA')} Anorganik</h4><div class="mg">${grp('A')}</div></div></div>`;
+        $('#ming').textContent = m.ing.replace(/^Pilah semua sampah: organik atau anorganik\?$/, 'Organik: mudah terurai. Anorganik: sulit terurai.');
+      } else {
+        $('#mjudul').textContent = m.j; $('#mtext').textContent = stat ? bersih(m.t) : m.t; $('#mboard').innerHTML = m.b(); $('#ming').textContent = stat ? (bersih(m.ing) || m.ing) : m.ing;
+      }
+      if (stat) $('#mboard').querySelectorAll('figure.tap').forEach(f => {
+        if (f.classList.contains('flip')){ const c = f.dataset.c; f.classList.add('done', 'c' + c); const fl = f.querySelector('.fl'); if (fl) fl.textContent = KATF[c]; }
+        else f.classList.add('done', f.dataset.ok === '1' ? 'tok' : 'tno');
+        f.classList.remove('tap'); f.style.animation = 'none';
+      });
+      const st = {up:false, done:!((m.tapAll && !stat) || m.ks)};
       const unlock = () => { if (!st.up || !st.done) return; go.disabled = false; go.classList.add('ready'); nextKey = () => go.click(); $('#mhint').textContent = 'Sudah paham? Lanjut!'; };
       step.fin = () => { if (st.done) return; st.done = true; setTimeout(() => sfxN('tada'), 250); unlock(); };
-      if (m.tapAll) setTimeout(tapGuide, 700);
+      if (m.tapAll && !stat) setTimeout(tapGuide, 700);
       if (m.ks) ksInit($('#mboard').querySelector('.ks'), tag, step.fin);
-      if (m.drag) dndInit($('#mboard').querySelector('.dnd'), m.drag, step.fin);
       $('#mhint').textContent = 'Baca dulu materinya, ya...';
       fitZoom($('#mpanel'), $('#mwrap'));
       const secs = 10;   // materi 10 dtk (sama dengan adventure)   // pembuka 10 dtk, materi 15 dtk, materi panjang 20 dtk (sama dengan adventure)
